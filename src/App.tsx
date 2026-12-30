@@ -264,117 +264,26 @@ export default function App() {
         </div>
       )}
 
-      {/* Top Bar Contract: Zone 1 Brand — Zone 2 4 Nav Links — Zone 3 1 Primary CTA */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-8 border-b border-orange-950/80 bg-[#1d0b07] px-5">
-        <a
-          href="#atlas"
-          onClick={(e) => {
-            e.preventDefault();
-            setActiveView('map');
-          }}
-          className="font-display text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0"
-        >
-          FirePinLive
-        </a>
-
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-          <button
-            type="button"
-            onClick={() => setActiveView('map')}
-            className={`border-b-2 py-4 transition-colors whitespace-nowrap shrink-0 ${
-              activeView === 'map'
-                ? 'border-yellow-400 text-white'
-                : 'border-transparent text-slate-400 hover:text-slate-100'
-            }`}
-          >
-            Atlas Map
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView('sweep')}
-            className={`border-b-2 py-4 transition-colors whitespace-nowrap shrink-0 ${
-              activeView === 'sweep'
-                ? 'border-amber-400 text-white'
-                : 'border-transparent text-slate-400 hover:text-slate-100'
-            }`}
-          >
-            2027 Sweep
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveView('wall')}
-            className={`border-b-2 py-4 transition-colors whitespace-nowrap shrink-0 ${
-              activeView === 'wall'
-                ? 'border-amber-400 text-white'
-                : 'border-transparent text-slate-400 hover:text-slate-100'
-            }`}
-          >
-            Pinned Grid ({pinnedIds.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsDiscoverModalOpen(true)}
-            className="border-b-2 border-transparent py-4 text-slate-400 transition-colors hover:text-slate-100 whitespace-nowrap shrink-0"
-          >
-            Discover Live
-          </button>
-        </nav>
-
-        <div className="flex items-center gap-3 shrink-0">
-          <button
-            type="button"
-            onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-yellow-300 whitespace-nowrap shrink-0"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Pin Stream
+      {/* Minimal FirePinLive top bar */}
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-neutral-800 bg-black px-5">
+        <div className="font-display text-xl font-bold tracking-tight text-white">FirePinLive</div>
+        <div className="flex items-center gap-3 sm:gap-5">
+          <div className="text-right">
+            <div className="font-mono text-sm font-semibold tracking-wide text-white sm:text-base">{localCountdown}</div>
+            <div className="text-[10px] uppercase tracking-widest text-neutral-500">{localClock} · Local countdown</div>
+          </div>
+          <button type="button" onClick={() => setIsAddModalOpen(true)} className="flex items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">
+            <Plus className="h-4 w-4" />
+            Add a Pin
           </button>
         </div>
       </header>
 
-      {/* Mobile Navigation Strip */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-orange-950/80 bg-[#1d0b07] px-4 py-2 md:hidden">
-        <button
-          type="button"
-          onClick={() => setActiveView('map')}
-          className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
-            activeView === 'map' ? 'bg-slate-800 text-white' : 'text-slate-400'
-          }`}
-        >
-          Atlas Map
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView('sweep')}
-          className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
-            activeView === 'sweep' ? 'bg-slate-800 text-white' : 'text-slate-400'
-          }`}
-        >
-          2027 Sweep
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveView('wall')}
-          className={`rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 ${
-            activeView === 'wall' ? 'bg-slate-800 text-white' : 'text-slate-400'
-          }`}
-        >
-          Pinned ({pinnedIds.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setIsDiscoverModalOpen(true)}
-          className="rounded-md px-3 py-1.5 text-xs font-medium text-slate-400 whitespace-nowrap shrink-0"
-        >
-          Discover Live
-        </button>
-      </div>
-
       {/* Main Split Workspace — hides left sidebar when viewing Pinned Grid */}
-      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+      <div className="flex min-h-0 flex-1 flex-col">
         {/* Left Directory Rail (hidden in Pinned Grid view) */}
         {activeView !== 'wall' && (
-          <aside className="flex h-[340px] w-full shrink-0 flex-col border-b border-slate-800/90 bg-[#1b0c08] lg:h-full lg:w-[380px] lg:border-r lg:border-b-0">
+          <aside className="hidden">
           <div className="border-b border-slate-800/80 p-4">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -520,8 +429,8 @@ export default function App() {
         )}
 
         {/* Primary Stage Viewport */}
-        <main className="relative flex min-h-0 flex-1 flex-col bg-[#07090E]">
-          {activeView === 'sweep' && (
+        <main className="relative flex min-h-0 flex-1 flex-col bg-black">
+          {false && activeView === 'sweep' && (
             <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-800 bg-[#0B0F18] px-4 py-2.5">
               <div className="flex items-center gap-1.5 pr-2 font-mono text-[11px] text-amber-400 whitespace-nowrap shrink-0">
                 <Clock className="h-3.5 w-3.5" />
@@ -551,7 +460,7 @@ export default function App() {
           )}
 
           <div className="relative min-h-0 flex-1">
-            {activeView === 'wall' ? (
+            {false && activeView === 'wall' ? (
               <PinnedWallView
                 pinnedStreams={pinnedStreams}
                 nowMs={nowMs}
@@ -568,7 +477,7 @@ export default function App() {
                 region="US"
               >
                 <FireworksMap
-                  streams={filteredStreams}
+                  streams={allStreams}
                   selectedStream={selectedStream}
                   pinnedIds={pinnedIds}
                   isPickingLocation={isPickingLocation}
