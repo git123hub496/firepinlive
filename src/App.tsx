@@ -557,6 +557,7 @@ export default function App() {
                   isPickingLocation={isPickingLocation}
                   pickedCoords={pickedCoords}
                   nowMs={nowMs}
+                  deviceLocation={deviceLocation}
                   onSelectStream={setSelectedStream}
                   onWatchStream={setTheaterStream}
                   onTogglePin={togglePin}
