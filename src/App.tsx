@@ -43,7 +43,7 @@ export default function App() {
   const [deviceLocation, setDeviceLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationStatus, setLocationStatus] = useState('Finding your local timezone…');
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
-  const localCountdown = formatCountdownTo2027(-new Date(nowMs).getTimezoneOffset() / 60, nowMs);
+  const localCountdown = formatCountdownToNewYear(-new Date(nowMs).getTimezoneOffset() / 60, nowMs);
   const localClock = new Intl.DateTimeFormat(undefined, { timeZone: localTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(nowMs);
   const localDate = new Date(nowMs);
   const isNewYearCelebration = localDate.getMonth() === 0 && localDate.getDate() === 1;
@@ -355,7 +355,7 @@ export default function App() {
                         <span>{stream.utcOffsetLabel}</span>
                         <span aria-hidden="true">·</span>
                         <span className="text-amber-300">
-                          {formatCountdownTo2027(stream.utcOffsetHours, nowMs)}
+                          {formatCountdownToNewYear(stream.utcOffsetHours, nowMs)}
                         </span>
                       </div>
 
