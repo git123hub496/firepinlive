@@ -125,7 +125,7 @@ export function PinnedWallView({
                 extraControls={
                   <>
                     <span className="hidden xl:inline font-mono text-[10px] text-amber-300/90 px-1">
-                      {formatCountdownTo2027(stream.utcOffsetHours, nowMs)}
+                      {formatCountdownToNewYear(stream.utcOffsetHours, nowMs)}
                     </span>
 
                     <button
