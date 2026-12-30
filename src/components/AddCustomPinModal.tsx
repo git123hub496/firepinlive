@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CheckCircle2, Crosshair, Loader2, MapPin, X } from 'lucide-react';
+import { CheckCircle2, Loader2, MapPin, X } from 'lucide-react';
 import type { FireworksStream, RegionGroup, StreamStatus } from '../types/fireworks.ts';
 
 interface AddCustomPinModalProps {
@@ -143,7 +143,7 @@ export function AddCustomPinModal({
               Pin Custom Fireworks Stream
             </h2>
             <p className="text-xs text-slate-400">
-              Add any live 2027 YouTube skyline cam or New Year&apos;s broadcast and place it on the map.
+              Add a YouTube fireworks or New Year&apos;s broadcast to your four-panel grid.
             </p>
           </div>
           <button
@@ -277,16 +277,9 @@ export function AddCustomPinModal({
           <div>
             <div className="flex items-center justify-between">
               <label className="block text-xs font-medium text-slate-300">
-                Coordinates (Latitude / Longitude)
+                Location coordinates (optional)
               </label>
-              <button
-                type="button"
-                onClick={onStartMapPick}
-                className="flex items-center gap-1 text-xs font-medium text-sky-400 hover:text-sky-300"
-              >
-                <Crosshair className="h-3.5 w-3.5" />
-                Pick on Map
-              </button>
+     </button>
             </div>
             <div className="mt-1 grid grid-cols-2 gap-3">
               <input
