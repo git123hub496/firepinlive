@@ -18,6 +18,7 @@ import {
   ChevronRight,
   Compass,
   Crosshair,
+  LocateFixed,
   Globe2,
   Layers,
   Minus,
@@ -35,6 +36,7 @@ interface FireworksMapProps {
   isPickingLocation: boolean;
   pickedCoords: { lat: number; lng: number } | null;
   nowMs: number;
+  deviceLocation: { lat: number; lng: number } | null;
   onSelectStream: (stream: FireworksStream) => void;
   onWatchStream: (stream: FireworksStream) => void;
   onTogglePin: (id: string) => void;
@@ -52,6 +54,7 @@ export function FireworksMap({
   isPickingLocation,
   pickedCoords,
   nowMs,
+  deviceLocation,
   onSelectStream,
   onWatchStream,
   onTogglePin,
@@ -67,6 +70,13 @@ export function FireworksMap({
   const [activeMarkerEl, setActiveMarkerEl] =
     useState<google.maps.marker.AdvancedMarkerElement | null>(null);
   const markerRefs = useRef<Record<string, google.maps.marker.AdvancedMarkerElement | null>>({});
+
+  const handleMyLocation = useCallback(() => {
+    if (!map || !deviceLocation) return;
+    map.panTo(deviceLocation);
+    map.setZoom(10);
+    setInfoWindowOpen(false);
+  }, [map, deviceLocation]);
 
   // Smoothly pan & zoom when selectedStream changes
   useEffect(() => {
@@ -157,6 +167,13 @@ export function FireworksMap({
         internalUsageAttributionIds={['gmp_mcp_codeassist_v1_aistudio']}
         className="h-full w-full"
       >
+        {deviceLocation && (
+          <AdvancedMarker position={deviceLocation} title="Your device location" zIndex={1500}>
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-red-600 text-white shadow-[0_0_18px_rgba(239,68,68,0.8)]">
+              <Crosshair className="h-4 w-4" />
+            </div>
+          </AdvancedMarker>
+        )}
         {streams.map((stream) => {
           const isSelected = selectedStream?.id === stream.id;
           const isPinned = pinnedIds.includes(stream.id);
@@ -333,6 +350,11 @@ export function FireworksMap({
           </button>
         </div>
 
+        {deviceLocation && (
+          <button type="button" onClick={handleMyLocation} className="flex items-center gap-1.5 rounded-lg border border-red-900 bg-[#24100a]/95 px-3 py-2 text-xs font-medium text-orange-200 backdrop-blur hover:border-orange-500 whitespace-nowrap">
+            <LocateFixed className="h-3.5 w-3.5 text-yellow-400" /> My Location
+          </button>
+        )}
         <button
           type="button"
           onClick={handleResetView}
