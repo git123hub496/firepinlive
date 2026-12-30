@@ -279,7 +279,6 @@ export function AddCustomPinModal({
               <label className="block text-xs font-medium text-slate-300">
                 Location coordinates (optional)
               </label>
-     </button>
             </div>
             <div className="mt-1 grid grid-cols-2 gap-3">
               <input
