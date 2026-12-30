@@ -12,3 +12,8 @@ export function formatCountdownToNewYear(utcOffsetHours: number, nowMs: number):
   const ss = String(secs).padStart(2, '0');
   return days > 0 ? 'T-' + days + 'd ' + hh + ':' + mm + ':' + ss : 'T-' + hh + ':' + mm + ':' + ss;
 }
+
+// Backward-compatible alias for components that still import the old name.
+export function formatCountdownTo2027(utcOffsetHours: number, nowMs: number): string {
+  return formatCountdownToNewYear(utcOffsetHours, nowMs);
+}
