@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { CheckCircle2, Loader2, MapPin, X } from 'lucide-react';
-import type { FireworksStream, RegionGroup, StreamStatus } from '../types/fireworks.ts';
+import { useState } from 'react';
+import { Loader2, MapPin, Play, Radio, Search, X } from 'lucide-react';
+import type { DiscoveredStreamCandidate, FireworksStream } from '../types/fireworks.ts';
 
 interface AddCustomPinModalProps {
   isOpen: boolean;
@@ -12,315 +12,128 @@ interface AddCustomPinModalProps {
 
 export function AddCustomPinModal({
   isOpen,
-  pickedCoords,
-  onStartMapPick,
   onClose,
   onAddStream,
 }: AddCustomPinModalProps) {
-  const [youtubeUrl, setYoutubeUrl] = useState('');
-  const [locationQuery, setLocationQuery] = useState('');
-  const [status, setStatus] = useState<StreamStatus>('live');
-  const [city, setCity] = useState('');
-  const [country, setCountry] = useState('');
-  const [landmark, setLandmark] = useState('');
-  const [region, setRegion] = useState<Exclude<RegionGroup, 'All'>>('Americas');
-  const [lat, setLat] = useState('40.7580');
-  const [lng, setLng] = useState('-73.9855');
-  const [utcOffsetLabel, setUtcOffsetLabel] = useState('UTC-05:00');
-  const [utcOffsetHours, setUtcOffsetHours] = useState(-5);
-
-  const [resolvedVideo, setResolvedVideo] = useState<{
-    videoId: string;
-    title: string;
-    channel: string;
-  } | null>(null);
-  const [isResolving, setIsResolving] = useState(false);
+  const [placeName, setPlaceName] = useState('');
+  const [mode, setMode] = useState<'live' | 'replay'>('live');
+  const [results, setResults] = useState<DiscoveredStreamCandidate[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (pickedCoords) {
-      setLat(String(pickedCoords.lat));
-      setLng(String(pickedCoords.lng));
-    }
-  }, [pickedCoords]);
+  const [hasSearched, setHasSearched] = useState(false);
 
   if (!isOpen) return null;
 
-  const handleVerify = async () => {
-    if (!youtubeUrl.trim()) {
-      setError('Paste a YouTube stream URL or 11-character video ID first.');
+  const searchPlace = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const name = placeName.trim();
+    if (!name) {
+      setError('Enter a city, landmark, venue, or place name.');
       return;
     }
-    setIsResolving(true);
+    setIsSearching(true);
     setError(null);
+    setHasSearched(true);
+    setResults([]);
     try {
-      const res = await fetch('/api/streams/resolve', {
+      const res = await fetch('/api/streams/discover', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ youtubeUrl, locationQuery }),
+        body: JSON.stringify({ query: name, mode }),
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error || 'Could not verify YouTube stream.');
-        setResolvedVideo(null);
+        setError(data.error || 'Could not find streams for that place.');
         return;
       }
-      setResolvedVideo({
-        videoId: data.videoId,
-        title: data.title,
-        channel: data.channel,
-      });
-      if (data.geo) {
-        setCity(data.geo.city);
-        setCountry(data.geo.country);
-        setLandmark(data.geo.landmark);
-        setRegion(data.geo.region);
-        if (!pickedCoords) {
-          setLat(String(data.geo.lat));
-          setLng(String(data.geo.lng));
-        }
-        setUtcOffsetLabel(data.geo.utcOffsetLabel);
-        setUtcOffsetHours(data.geo.utcOffsetHours);
-      }
+      setResults(Array.isArray(data.results) ? data.results : []);
     } catch {
-      setError('Network error while checking YouTube stream.');
+      setError('Network error while searching for that place. Please try again.');
     } finally {
-      setIsResolving(false);
+      setIsSearching(false);
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!resolvedVideo) {
-      setError('Verify your YouTube stream link before pinning.');
-      return;
-    }
-    const parsedLat = Number(lat);
-    const parsedLng = Number(lng);
-    if (!Number.isFinite(parsedLat) || !Number.isFinite(parsedLng)) {
-      setError('Enter valid numeric latitude and longitude coordinates.');
-      return;
-    }
-
-    const newStream: FireworksStream = {
-      id: `custom-${resolvedVideo.videoId}-${Date.now()}`,
-      city: city.trim() || 'Custom Location',
-      country: country.trim() || 'Pinned Broadcast',
-      landmark: landmark.trim() || resolvedVideo.channel,
-      region,
-      lat: parsedLat,
-      lng: parsedLng,
-      utcOffsetLabel: utcOffsetLabel.trim() || 'UTC+00:00',
-      utcOffsetHours,
-      youtubeId: resolvedVideo.videoId,
-      title: resolvedVideo.title,
-      channel: resolvedVideo.channel,
-      status,
-      year: 2027,
-      description: `User-pinned ${status === 'live' ? 'live 2027 stream' : '2027 broadcast'} from ${resolvedVideo.channel}.`,
+  const addResult = (item: DiscoveredStreamCandidate) => {
+    const stream: FireworksStream = {
+      id: `place-${item.youtubeId}`,
+      city: item.city,
+      country: item.country,
+      landmark: item.landmark,
+      region: item.region,
+      lat: item.lat,
+      lng: item.lng,
+      utcOffsetLabel: item.utcOffsetLabel,
+      utcOffsetHours: item.utcOffsetHours,
+      youtubeId: item.youtubeId,
+      title: item.title,
+      channel: item.channel,
+      status: item.status,
+      year: new Date().getFullYear(),
+      description: `YouTube broadcast found for ${placeName.trim()}.`,
       isCustom: true,
     };
-
-    onAddStream(newStream);
-    setYoutubeUrl('');
-    setLocationQuery('');
-    setResolvedVideo(null);
+    onAddStream(stream);
+    setPlaceName('');
+    setResults([]);
+    setHasSearched(false);
     setError(null);
     onClose();
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Pin custom YouTube stream"
-    >
-      <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-800 bg-[#0B0F18] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Add a place to FirePinLive">
+      <div className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0B0F18] shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
           <div>
-            <h2 className="font-display text-lg font-semibold text-white">
-              Pin Custom Fireworks Stream
-            </h2>
-            <p className="text-xs text-slate-400">
-              Add a YouTube fireworks or New Year&apos;s broadcast to your four-panel grid.
-            </p>
+            <h2 className="font-display text-lg font-semibold text-white">Add a Place</h2>
+            <p className="text-xs text-slate-400">Enter a place name. FirePinLive will find matching YouTube broadcasts and locate them automatically.</p>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close modal"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white"
-          >
+          <button type="button" onClick={onClose} aria-label="Close modal" className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400 hover:text-white">
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 p-5">
-          <div>
-            <label className="block text-xs font-medium text-slate-300">
-              YouTube Stream URL or Video ID
-            </label>
-            <div className="mt-1.5 flex gap-2">
-              <input
-                type="text"
-                value={youtubeUrl}
-                onChange={(e) => setYoutubeUrl(e.target.value)}
-                placeholder="https://www.youtube.com/watch?v=... or live link"
-                className="flex-1 rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
-              />
-              <button
-                type="button"
-                onClick={handleVerify}
-                disabled={isResolving}
-                className="flex items-center gap-1.5 rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-slate-700 disabled:opacity-50 whitespace-nowrap"
-              >
-                {isResolving ? (
-                  <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    Checking
-                  </>
-                ) : (
-                  'Verify & Locate'
-                )}
+        <div className="border-b border-slate-800 p-5">
+          <form onSubmit={searchPlace} className="space-y-3">
+            <label className="block text-xs font-medium text-slate-300" htmlFor="firepin-place-name">Place name</label>
+            <div className="flex flex-col gap-2 sm:flex-row">
+              <div className="relative min-w-0 flex-1">
+                <MapPin className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <input id="firepin-place-name" value={placeName} onChange={(e) => setPlaceName(e.target.value)} placeholder="e.g. Tokyo, Times Square, Sydney Harbour" className="w-full rounded-lg border border-slate-800 bg-[#07090E] py-2.5 pl-9 pr-3 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none" />
+              </div>
+              <button type="submit" disabled={isSearching} className="flex items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-semibold text-slate-950 hover:bg-amber-300 disabled:opacity-50">
+                {isSearching ? <><Loader2 className="h-4 w-4 animate-spin" /> Searching</> : <><Search className="h-4 w-4" /> Find this place</>}
               </button>
             </div>
-          </div>
+            <div className="flex items-center gap-2">
+              <button type="button" onClick={() => setMode('live')} className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === 'live' ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-900 text-slate-400'}`}>Live streams</button>
+              <button type="button" onClick={() => setMode('replay')} className={`rounded-md px-3 py-1.5 text-xs font-medium ${mode === 'replay' ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-900 text-slate-400'}`}>Recorded feeds</button>
+            </div>
+          </form>
+          {error && <p className="mt-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">{error}</p>}
+        </div>
 
-          <div>
-            <label className="block text-xs font-medium text-slate-300">
-              City or Landmark Hint (optional before verifying)
-            </label>
-            <input
-              type="text"
-              value={locationQuery}
-              onChange={(e) => setLocationQuery(e.target.value)}
-              placeholder="e.g. Harbor Bridge, Sydney or Shibuya Crossing, Tokyo"
-              className="mt-1.5 w-full rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
-            />
-          </div>
-
-          {resolvedVideo && (
-            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs">
-              <div className="flex items-center gap-1.5 font-medium text-emerald-300">
-                <CheckCircle2 className="h-4 w-4" />
-                Verified Embeddable Broadcast
+        <div className="min-h-0 flex-1 overflow-y-auto p-5">
+          {isSearching && <div className="flex flex-col items-center py-10 text-slate-400"><Loader2 className="h-7 w-7 animate-spin text-amber-400" /><p className="mt-3 text-xs">Finding broadcasts and identifying the place…</p></div>}
+          {!isSearching && !hasSearched && <p className="py-10 text-center text-sm text-slate-400">Try a city, landmark, stadium, bridge, or other well-known place.</p>}
+          {!isSearching && hasSearched && results.length === 0 && !error && <p className="py-10 text-center text-sm text-slate-400">No matching embeddable YouTube streams found. Try a more specific or broader place name.</p>}
+          {!isSearching && results.length > 0 && <div className="space-y-3">
+            <p className="text-xs text-slate-400">Choose a broadcast to add it to your four-panel grid.</p>
+            {results.map((item) => <div key={item.youtubeId} className="flex flex-col gap-3 rounded-xl border border-slate-800 bg-[#0F1420] p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-[11px] text-slate-400">
+                  {item.status === 'live' ? <span className="inline-flex items-center gap-1 font-semibold text-rose-400"><Radio className="h-3 w-3" /> Live</span> : <span className="text-amber-300">Recorded feed</span>}
+                  <span>·</span><span>{item.utcOffsetLabel}</span>
+                </div>
+                <p className="mt-1 truncate text-sm font-semibold text-white">{item.title}</p>
+                <p className="mt-1 text-xs text-slate-400">{item.city}, {item.country} · {item.landmark}</p>
+                <p className="text-xs text-slate-500">Channel: {item.channel}</p>
               </div>
-              <p className="mt-1 font-medium text-white">{resolvedVideo.title}</p>
-              <p className="text-slate-400">Channel: {resolvedVideo.channel}</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300">City</label>
-              <input
-                type="text"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-                placeholder="City"
-                className="mt-1 w-full rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-300">Country</label>
-              <input
-                type="text"
-                value={country}
-                onChange={(e) => setCountry(e.target.value)}
-                placeholder="Country"
-                className="mt-1 w-full rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="block text-xs font-medium text-slate-300">Landmark</label>
-              <input
-                type="text"
-                value={landmark}
-                onChange={(e) => setLandmark(e.target.value)}
-                placeholder="Landmark or venue"
-                className="mt-1 w-full rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-300">Stream Type</label>
-              <div className="mt-1 grid grid-cols-2 gap-1 rounded-lg border border-slate-800 bg-[#07090E] p-1">
-                <button
-                  type="button"
-                  onClick={() => setStatus('live')}
-                  className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-                    status === 'live'
-                      ? 'bg-rose-500/20 text-rose-300'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Live
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setStatus('replay')}
-                  className={`rounded-md py-1.5 text-xs font-medium transition-colors ${
-                    status === 'replay'
-                      ? 'bg-amber-400/20 text-amber-300'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  2027 Feed
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between">
-              <label className="block text-xs font-medium text-slate-300">
-                Location coordinates (optional)
-              </label>
-            </div>
-            <div className="mt-1 grid grid-cols-2 gap-3">
-              <input
-                type="text"
-                value={lat}
-                onChange={(e) => setLat(e.target.value)}
-                aria-label="Latitude"
-                className="rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
-              />
-              <input
-                type="text"
-                value={lng}
-                onChange={(e) => setLng(e.target.value)}
-                aria-label="Longitude"
-                className="rounded-lg border border-slate-800 bg-[#07090E] px-3 py-2 font-mono text-xs text-white focus:border-amber-400 focus:outline-none"
-              />
-            </div>
-          </div>
-
-          {error && (
-            <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
-              {error}
-            </p>
-          )}
-
-          <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-800 px-4 py-2 text-xs font-medium text-slate-300 hover:text-white"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-300"
-            >
-              <MapPin className="h-3.5 w-3.5" />
-              Drop Pin & Save
-            </button>
-          </div>
-        </form>
+              <button type="button" onClick={() => addResult(item)} className="flex shrink-0 items-center justify-center gap-2 rounded-lg bg-amber-400 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-amber-300"><Play className="h-3.5 w-3.5 fill-current" /> Add to grid</button>
+            </div>)}
+          </div>}
+        </div>
       </div>
     </div>
   );
