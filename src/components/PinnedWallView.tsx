@@ -22,16 +22,8 @@ interface PinnedWallViewProps {
   onSwitchToMap: () => void;
 }
 
-function getGridContainerClasses(count: number): string {
-  if (count <= 1) return 'grid-cols-1 md:grid-rows-1';
-  if (count === 2) return 'grid-cols-1 md:grid-cols-2 md:grid-rows-1';
-  if (count <= 4) return 'grid-cols-1 md:grid-cols-2 md:grid-rows-2';
-  if (count === 5) return 'grid-cols-1 md:grid-cols-6 md:grid-rows-2';
-  if (count === 6) return 'grid-cols-1 md:grid-cols-3 md:grid-rows-2';
-  if (count === 7) return 'grid-cols-1 md:grid-cols-12 md:grid-rows-2';
-  if (count === 8) return 'grid-cols-1 md:grid-cols-4 md:grid-rows-2';
-  if (count === 9) return 'grid-cols-1 md:grid-cols-3 md:grid-rows-3';
-  return 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 auto-rows-fr';
+function getGridContainerClasses(_count: number): string {
+  return 'grid-cols-2 grid-rows-2';
 }
 
 function getCellSpanClasses(index: number, count: number): string {
@@ -89,14 +81,14 @@ export function PinnedWallView({
           No streams pinned yet
         </h2>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-slate-400">
-          Choose which live 2027 fireworks &amp; skyline streams you want to watch. Pin them from the map or add your own YouTube link, and they will scale here into a full-screen grid.
+          Add your own YouTube fireworks or skyline streams. Your pinned feeds will appear here in a four-panel grid.
         </p>
         <button
           type="button"
           onClick={onSwitchToMap}
           className="mt-5 rounded-lg bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition-colors hover:bg-amber-300"
         >
-          Choose Streams on Map
+          Add a Stream
         </button>
       </div>
     );
@@ -111,7 +103,7 @@ export function PinnedWallView({
     >
       {/* Full-Bleed Scaling Grid with minimal 4px gaps and zero empty quadrants */}
       <div className={`grid min-h-0 flex-1 gap-1 p-1 ${gridClass}`}>
-        {pinnedStreams.map((stream, index) => {
+        {pinnedStreams.slice(0, 4).map((stream, index) => {
           const isAudioActive = audioFocusId === stream.id;
           const spanClass = getCellSpanClasses(index, pinnedStreams.length);
 
@@ -199,7 +191,7 @@ export function PinnedWallView({
                 onClick={onSwitchToMap}
                 className="rounded-md border border-slate-800 bg-[#0F1420] px-3 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:border-slate-700 hover:text-white whitespace-nowrap"
               >
-                Add More on Map
+                Add a Stream
               </button>
               <button
                 type="button"
