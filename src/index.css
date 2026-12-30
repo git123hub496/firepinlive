@@ -7,269 +7,102 @@
     --font-sans: 'Plus Jakarta Sans', sans-serif;
     --font-mono: 'JetBrains Mono', monospace;
   }
-
-  body {
-    font-family: var(--font-sans);
-    background-color: #050505;
-    color: #f1f5f9;
-  }
-
-  h1, h2, h3, .font-display {
-    font-family: var(--font-display);
-  }
-
-  .font-mono {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-  }
+  body { font-family: var(--font-sans); background: #000; color: #f1f5f9; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); }
+  .font-mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 }
-
-/* Black base theme */
-body {
-  background: #050505;
+html, body, #root, .firepin-theme {
+  min-height: 100%;
+  background: #000 !important;
   color: #f1f5f9;
 }
-
-.firepin-theme {
-  background: #050505 !important;
+.firepin-theme, .firepin-theme main, .firepin-theme aside, .firepin-theme header,
+.firepin-theme nav, .firepin-theme [class*="bg-"]:not(button) {
+  background-color: #000 !important;
 }
+.firepin-theme header, .firepin-theme nav, .firepin-theme aside { border-color: #202020 !important; }
 
-.firepin-theme header,
-.firepin-theme nav,
-.firepin-theme aside {
-  border-color: #292929 !important;
+.firepin-theme button, button {
+  border-radius: .85rem !important;
+  background: #171717 !important;
+  background-image: none !important;
+  border: 1px solid #303030 !important;
+  color: #e5e5e5 !important;
+  box-shadow: none !important;
+  transition: background-color 150ms ease, border-color 150ms ease;
 }
-
-/* Consistent red-to-orange gradient buttons throughout the app */
-.firepin-theme button,
-button {
-  background-image: linear-gradient(110deg, #dc2626 0%, #f04418 55%, #f97316 100%) !important;
-  border-color: rgba(249, 115, 22, .7) !important;
-  color: #fff !important;
-  transition: filter 150ms ease, transform 150ms ease;
+.firepin-theme button:hover, button:hover {
+  background: #242424 !important;
+  border-color: #454545 !important;
+  filter: none !important;
+  box-shadow: none !important;
 }
-
-.firepin-theme button:hover,
-button:hover {
-  filter: brightness(1.12);
+.firepin-theme button:active, button:active { background: #111 !important; }
+.firepin-theme button:disabled, button:disabled {
+  background: #101010 !important; color: #666 !important; border-color: #222 !important; cursor: not-allowed;
 }
-
-.firepin-theme button:active,
-button:active {
-  filter: brightness(.96);
+.firepin-theme input, .firepin-theme textarea, .firepin-theme select {
+  background: #0b0b0b !important; border-color: #292929 !important; color: #f8fafc !important;
 }
-
-.firepin-theme button:disabled,
-button:disabled {
-  filter: saturate(.55) brightness(.7);
-  cursor: not-allowed;
+.firepin-theme button:focus-visible, .firepin-theme input:focus-visible, button:focus-visible {
+  outline: 2px solid #777; outline-offset: 2px;
 }
-
-.firepin-theme button:focus-visible,
-.firepin-theme input:focus-visible,
-button:focus-visible {
-  outline: 2px solid #fb923c;
-  outline-offset: 2px;
-}
-
-/* Dark scrollbars */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: #050505;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #3f3f46;
-  border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #71717a;
-}
-
-/* Google Maps InfoWindow black theme */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #303030; border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: #505050; }
 .gm-style .gm-style-iw-c {
-  background-color: #0b0b0b !important;
-  color: #f1f5f9 !important;
-  border: 1px solid #333 !important;
-  border-radius: 12px !important;
-  padding: 0 !important;
-  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.85) !important;
+  background: #080808 !important; color: #f1f5f9 !important; border: 1px solid #303030 !important;
+  border-radius: 12px !important; padding: 0 !important; box-shadow: 0 20px 40px -12px rgba(0,0,0,.85) !important;
 }
+.gm-style .gm-style-iw-d { overflow: visible !important; max-height: none !important; }
+.gm-style .gm-style-iw-tc::after { background: #080808 !important; }
+.gm-style .gm-ui-hover-effect { top: 6px !important; right: 6px !important; filter: invert(1) opacity(.75); }
 
-.gm-style .gm-style-iw-d {
-  overflow: visible !important;
-  max-height: none !important;
-}
-
-.gm-style .gm-style-iw-tc::after {
-  background: #0b0b0b !important;
-}
-
-.gm-style .gm-ui-hover-effect {
-  top: 6px !important;
-  right: 6px !important;
-  filter: invert(1) opacity(0.75);
-}
-
-
-/* Refined midnight-black interface */
-.firepin-theme,
-.firepin-theme main,
-.firepin-theme aside,
-.firepin-theme header,
-.firepin-theme nav {
-  background-color: #050505 !important;
-}
-
-.firepin-theme [class*="bg-"]:not(button) {
-  background-color: #0b0b0d !important;
-}
-
-.firepin-theme button,
-button {
-  border-radius: 0.85rem !important;
-  background-color: transparent !important;
-  background-image: linear-gradient(115deg, #c81e1e 0%, #ea3b18 52%, #f97316 100%) !important;
-  border: 1px solid rgba(251, 113, 49, .65) !important;
-  color: #fff !important;
-  box-shadow: 0 3px 12px rgba(234, 59, 24, .12);
-}
-
-.firepin-theme button:hover,
-button:hover {
-  filter: brightness(1.12);
-  box-shadow: 0 5px 18px rgba(234, 59, 24, .24);
-}
-
-.firepin-theme button:active,
-button:active {
-  filter: brightness(.94);
-}
-
-.firepin-theme input,
-.firepin-theme textarea,
-.firepin-theme select {
-  background-color: #101012 !important;
-  border-color: #303034 !important;
-  color: #f8fafc !important;
-}
-
-/* Full-screen New Year celebration: layered, animated fireworks */
 .new-year-celebration {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 48%, rgba(35, 12, 8, .56), transparent 48%),
-    linear-gradient(180deg, rgba(0, 0, 0, .94), rgba(5, 5, 7, .88));
-  animation: celebration-fade-in 1.2s ease-out both;
+  position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden;
+  pointer-events: none; background: rgba(0,0,0,.96); animation: celebration-fade-in 1.2s ease-out both;
 }
-
-.celebration-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, transparent 10%, rgba(0, 0, 0, .52) 100%);
-}
-
+.celebration-vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, transparent 10%, rgba(0,0,0,.52) 100%); }
 .celebration-copy {
-  position: relative;
-  z-index: 4;
-  padding: 2rem;
-  text-align: center;
-  animation: celebration-title-in 1.1s cubic-bezier(.16, 1, .3, 1) both;
+  position: relative; z-index: 4; padding: 2rem; text-align: center;
+  animation: celebration-title-in 1.1s cubic-bezier(.16,1,.3,1) both;
 }
-
 .celebration-kicker {
-  margin-bottom: .8rem;
-  color: #fdba74;
-  font-size: clamp(.65rem, 1.3vw, .9rem);
-  font-weight: 800;
-  letter-spacing: .38em;
-  text-transform: uppercase;
-  text-shadow: 0 0 24px rgba(249, 115, 22, .65);
+  margin-bottom: .8rem; color: #d4d4d8; font-size: clamp(.65rem,1.3vw,.9rem);
+  font-weight: 800; letter-spacing: .38em; text-transform: uppercase;
 }
-
 .celebration-copy h1 {
-  margin: 0;
-  color: #fff7ed;
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 9vw, 8rem);
-  font-weight: 900;
-  line-height: .98;
-  letter-spacing: -.055em;
-  text-shadow: 0 0 18px rgba(255, 255, 255, .45), 0 0 55px rgba(249, 115, 22, .72), 0 0 110px rgba(220, 38, 38, .48);
+  margin: 0; color: #fff; font-family: var(--font-display); font-size: clamp(3rem,9vw,8rem);
+  font-weight: 900; line-height: .98; letter-spacing: -.055em;
+  text-shadow: 0 0 18px rgba(255,255,255,.45), 0 0 55px rgba(249,115,22,.72), 0 0 110px rgba(220,38,38,.48);
 }
-
 .celebration-copy p {
-  margin-top: 1.25rem;
-  color: #fed7aa;
-  font-size: clamp(.9rem, 2vw, 1.35rem);
-  font-weight: 600;
-  letter-spacing: .12em;
+  margin-top: 1.25rem; color: #d4d4d8; font-size: clamp(.9rem,2vw,1.35rem);
+  font-weight: 600; letter-spacing: .12em;
 }
-
-.firework-burst {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  z-index: 2;
-  animation: firework-launch 3.4s ease-out infinite;
-}
-
+.firework-burst { position: absolute; width: 1px; height: 1px; z-index: 2; animation: firework-launch 3.4s ease-out infinite; }
 .firework-burst i {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: hsl(calc(var(--particle) * 19 + 8), 100%, 66%);
-  box-shadow: 0 0 9px currentColor, 0 0 20px currentColor;
+  position: absolute; left: 0; top: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: hsl(calc(var(--particle) * 19 + 8),100%,66%); box-shadow: 0 0 9px currentColor, 0 0 20px currentColor;
   transform: rotate(calc(var(--particle) * 20deg)) translateY(-4px);
-  animation: firework-particle 2.1s cubic-bezier(.12, .7, .2, 1) infinite;
-  animation-delay: calc(var(--particle) * -0.035s);
+  animation: firework-particle 2.1s cubic-bezier(.12,.7,.2,1) infinite;
+  animation-delay: calc(var(--particle) * -.035s);
 }
-
 .burst-one { left: 23%; top: 28%; animation-delay: 0s; }
 .burst-two { left: 76%; top: 24%; animation-delay: 1.1s; }
 .burst-three { left: 52%; top: 76%; animation-delay: 2.2s; }
-
 @keyframes firework-particle {
   0% { opacity: 0; transform: rotate(calc(var(--particle) * 20deg)) translateY(0) scale(.2); }
-  12% { opacity: 1; }
-  75% { opacity: .9; }
+  12% { opacity: 1; } 75% { opacity: .9; }
   100% { opacity: 0; transform: rotate(calc(var(--particle) * 20deg)) translateY(-145px) scale(.75); }
 }
-
-@keyframes firework-launch {
-  0%, 100% { filter: brightness(.8); }
-  50% { filter: brightness(1.35); }
-}
-
+@keyframes firework-launch { 0%,100% { filter: brightness(.8); } 50% { filter: brightness(1.35); } }
 @keyframes celebration-title-in {
   from { opacity: 0; transform: translateY(24px) scale(.94); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
-
-@keyframes celebration-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
+@keyframes celebration-fade-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
-  .new-year-celebration,
-  .celebration-copy,
-  .firework-burst,
-  .firework-burst i {
-    animation: none !important;
-  }
+  .new-year-celebration, .celebration-copy, .firework-burst, .firework-burst i { animation: none !important; }
 }
