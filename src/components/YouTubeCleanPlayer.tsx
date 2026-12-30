@@ -150,7 +150,7 @@ export function YouTubeCleanPlayer({
         videoId: youtubeId,
         playerVars: {
           autoplay: 1,
-          controls: 0,
+          controls: 1,
           rel: 0,
           modestbranding: 1,
           iv_load_policy: 3,
@@ -311,14 +311,7 @@ export function YouTubeCleanPlayer({
       >
         <div ref={hostRef} className="h-full w-full [&_iframe]:h-full [&_iframe]:w-full" />
 
-        {ready && !hasError && (
-          <button
-            type="button"
-            onClick={togglePlay}
-            aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
-            className="absolute inset-0 z-10 cursor-pointer bg-transparent"
-          />
-        )}
+        {/* Native YouTube controls stay enabled so supported devices can expose Cast. */}
 
         {!ready && !hasError && (
           <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#07090E]/90 text-slate-300">
