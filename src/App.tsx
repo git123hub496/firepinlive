@@ -19,7 +19,7 @@ import type {
   FireworksStream,
   RegionGroup,
 } from './types/fireworks.ts';
-import { formatCountdownTo2027 } from './utils/countdown2027.ts';
+import { formatCountdownToNewYear } from './utils/countdown2027.ts';
 import { FireworksMap } from './components/FireworksMap.tsx';
 import { StreamTheaterModal } from './components/StreamTheaterModal.tsx';
 import { PinnedWallView } from './components/PinnedWallView.tsx';
@@ -46,7 +46,7 @@ export default function App() {
   const localCountdown = formatCountdownTo2027(-new Date(nowMs).getTimezoneOffset() / 60, nowMs);
   const localClock = new Intl.DateTimeFormat(undefined, { timeZone: localTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(nowMs);
   const localDate = new Date(nowMs);
-  const isNewYearCelebration = localDate.getFullYear() === 2027 && localDate.getMonth() === 0 && localDate.getDate() === 1;
+  const isNewYearCelebration = localDate.getMonth() === 0 && localDate.getDate() === 1;
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -241,7 +241,7 @@ export default function App() {
           <div className="celebration-copy">
             <div className="celebration-kicker">A brand new year begins</div>
             <h1>Happy New Year!!!</h1>
-            <p>Here’s to a brilliant 2027</p>
+            <p>Here’s to a brilliant {localDate.getFullYear()}</p>
           </div>
         </div>
       )}
@@ -268,10 +268,6 @@ export default function App() {
       <header className="flex h-16 shrink-0 items-center justify-between border-b border-neutral-800 bg-black px-5">
         <div className="font-display text-xl font-bold tracking-tight text-white">FirePinLive</div>
         <div className="flex items-center gap-3 sm:gap-5">
-          <div className="text-right">
-            <div className="font-mono text-sm font-semibold tracking-wide text-white sm:text-base">{localCountdown}</div>
-            <div className="text-[10px] uppercase tracking-widest text-neutral-500">{localClock} · Local countdown</div>
-          </div>
           <button type="button" onClick={() => setIsAddModalOpen(true)} className="flex items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">
             <Plus className="h-4 w-4" />
             Add a Pin
