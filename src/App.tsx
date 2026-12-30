@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import type { CSSProperties } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import {
   Bookmark,
@@ -234,7 +235,7 @@ export default function App() {
       {isNewYearCelebration && (
         <div className="new-year-celebration" role="status" aria-live="polite">
           <div className="celebration-vignette" />
-          <div className="firework-burst burst-one">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
+          <div className="firework-burst burst-one">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as CSSProperties} />)}</div>
           <div className="firework-burst burst-two">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
           <div className="firework-burst burst-three">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
           <div className="celebration-copy">
