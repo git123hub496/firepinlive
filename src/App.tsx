@@ -86,7 +86,7 @@ export default function App() {
     }
   });
 
-  const [activeView, setActiveView] = useState<ActiveView>('map');
+  const [activeView, setActiveView] = useState<ActiveView>('wall');
   const [filterMode, setFilterMode] = useState<FilterMode>('All');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -172,7 +172,7 @@ export default function App() {
     setCustomStreams((prev) => [stream, ...prev]);
     setPinnedIds((prev) => (prev.includes(stream.id) ? prev : [stream.id, ...prev]));
     setSelectedStream(stream);
-    setActiveView('map');
+    setActiveView('wall');
     setPickedCoords(null);
   }, []);
 
@@ -220,8 +220,8 @@ export default function App() {
 
   const handleStartMapPick = useCallback(() => {
     setIsAddModalOpen(false);
-    setActiveView('map');
-    setIsPickingLocation(true);
+    setIsAddModalOpen(true);
+    setIsPickingLocation(false);
   }, []);
 
   const handlePickCoords = useCallback((coords: { lat: number; lng: number }) => {
@@ -428,81 +428,16 @@ export default function App() {
         </aside>
         )}
 
-        {/* Primary Stage Viewport */}
+        {/* Four-cell pinned stream grid — no map view */}
         <main className="relative flex min-h-0 flex-1 flex-col bg-black">
-          {false && activeView === 'sweep' && (
-            <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-800 bg-[#0B0F18] px-4 py-2.5">
-              <div className="flex items-center gap-1.5 pr-2 font-mono text-[11px] text-amber-400 whitespace-nowrap shrink-0">
-                <Clock className="h-3.5 w-3.5" />
-                <span>2027 Midnight Progression</span>
-              </div>
-              {allStreams.map((s) => {
-                const active = selectedStream?.id === s.id;
-                return (
-                  <button
-                    key={s.id}
-                    type="button"
-                    onClick={() => setSelectedStream(s)}
-                    className={`flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs transition-colors whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'border-amber-400 bg-amber-400 text-slate-950 font-semibold'
-                        : 'border-slate-800 bg-slate-900 text-slate-300 hover:border-slate-700 hover:text-white'
-                    }`}
-                  >
-                    <span className="font-mono text-[10px] opacity-80">
-                      {s.utcOffsetLabel.replace('UTC', '')}
-                    </span>
-                    <span>{s.city}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-
-          <div className="relative min-h-0 flex-1">
-            {false && activeView === 'wall' ? (
-              <PinnedWallView
-                pinnedStreams={pinnedStreams}
-                nowMs={nowMs}
-                onWatchInTheater={(s) => setTheaterStream(s)}
-                onUnpin={togglePin}
-                onClearAll={handleClearAllPins}
-                onSwitchToMap={() => setActiveView('map')}
-              />
-            ) : mapsApiKey ? (
-              <APIProvider
-                apiKey={mapsApiKey}
-                libraries={['marker', 'places']}
-                language="en"
-                region="US"
-              >
-                <FireworksMap
-                  streams={allStreams}
-                  selectedStream={selectedStream}
-                  pinnedIds={pinnedIds}
-                  isPickingLocation={isPickingLocation}
-                  pickedCoords={pickedCoords}
-                  nowMs={nowMs}
-                  deviceLocation={deviceLocation}
-                  onSelectStream={setSelectedStream}
-                  onWatchStream={setTheaterStream}
-                  onTogglePin={togglePin}
-                  onPickCoords={handlePickCoords}
-                  onStepSweep={handleStepSweep}
-                />
-              </APIProvider>
-            ) : (
-              <div className="flex h-full w-full flex-col items-center justify-center p-8 text-center">
-                <MapPin className="h-9 w-9 text-amber-400" />
-                <h3 className="mt-3 font-display text-lg font-semibold text-white">
-                  Google Maps key is not configured
-                </h3>
-                <p className="mt-1 max-w-md text-xs text-slate-400">
-                  Select a location from the left directory or open the Pinned Wall to watch streams cleanly.
-                </p>
-              </div>
-            )}
-          </div>
+          <PinnedWallView
+            pinnedStreams={pinnedStreams}
+            nowMs={nowMs}
+            onWatchInTheater={(s) => setTheaterStream(s)}
+            onUnpin={togglePin}
+            onClearAll={handleClearAllPins}
+            onSwitchToMap={() => setIsAddModalOpen(true)}
+          />
         </main>
       </div>
 
