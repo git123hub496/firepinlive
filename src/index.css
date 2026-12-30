@@ -10,7 +10,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #07090e;
+    background-color: #160806;
     color: #f1f5f9;
   }
 
@@ -67,3 +67,28 @@
   right: 6px !important;
   filter: invert(1) opacity(0.75);
 }
+
+
+/* FirePinLive ember palette */
+body { background: #160806; }
+.firepin-theme {
+  background: radial-gradient(ellipse at 50% -20%, #4a1708 0%, #1d0b07 42%, #100605 100%);
+}
+.firepin-theme header,
+.firepin-theme nav,
+.firepin-theme aside {
+  border-color: rgba(154, 52, 18, .45) !important;
+}
+.firepin-theme button:focus-visible,
+.firepin-theme input:focus-visible {
+  outline: 2px solid #facc15;
+  outline-offset: 2px;
+}
+::-webkit-scrollbar-track { background: #160806; }
+::-webkit-scrollbar-thumb { background: #7c2d12; }
+::-webkit-scrollbar-thumb:hover { background: #c2410c; }
+.gm-style .gm-style-iw-c {
+  background-color: #24100a !important;
+  border-color: #9a3412 !important;
+}
+.gm-style .gm-style-iw-tc::after { background: #24100a !important; }
