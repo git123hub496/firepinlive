@@ -10,7 +10,7 @@
 
   body {
     font-family: var(--font-sans);
-    background-color: #160806;
+    background-color: #050505;
     color: #f1f5f9;
   }
 
@@ -24,33 +24,81 @@
   }
 }
 
-/* Custom subtle dark scrollbars for sidebar & drawer */
+/* Black base theme */
+body {
+  background: #050505;
+  color: #f1f5f9;
+}
+
+.firepin-theme {
+  background: #050505 !important;
+}
+
+.firepin-theme header,
+.firepin-theme nav,
+.firepin-theme aside {
+  border-color: #292929 !important;
+}
+
+/* Consistent red-to-orange gradient buttons throughout the app */
+.firepin-theme button,
+button {
+  background-image: linear-gradient(110deg, #dc2626 0%, #f04418 55%, #f97316 100%) !important;
+  border-color: rgba(249, 115, 22, .7) !important;
+  color: #fff !important;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.firepin-theme button:hover,
+button:hover {
+  filter: brightness(1.12);
+}
+
+.firepin-theme button:active,
+button:active {
+  filter: brightness(.96);
+}
+
+.firepin-theme button:disabled,
+button:disabled {
+  filter: saturate(.55) brightness(.7);
+  cursor: not-allowed;
+}
+
+.firepin-theme button:focus-visible,
+.firepin-theme input:focus-visible,
+button:focus-visible {
+  outline: 2px solid #fb923c;
+  outline-offset: 2px;
+}
+
+/* Dark scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #07090e;
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #3f3f46;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #71717a;
 }
 
-/* Google Maps InfoWindow dark theme overrides */
+/* Google Maps InfoWindow black theme */
 .gm-style .gm-style-iw-c {
-  background-color: #0f1420 !important;
+  background-color: #0b0b0b !important;
   color: #f1f5f9 !important;
-  border: 1px solid #1e293b !important;
+  border: 1px solid #333 !important;
   border-radius: 12px !important;
   padding: 0 !important;
-  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.75) !important;
+  box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.85) !important;
 }
 
 .gm-style .gm-style-iw-d {
@@ -59,7 +107,7 @@
 }
 
 .gm-style .gm-style-iw-tc::after {
-  background: #0f1420 !important;
+  background: #0b0b0b !important;
 }
 
 .gm-style .gm-ui-hover-effect {
@@ -67,28 +115,3 @@
   right: 6px !important;
   filter: invert(1) opacity(0.75);
 }
-
-
-/* FirePinLive ember palette */
-body { background: #160806; }
-.firepin-theme {
-  background: radial-gradient(ellipse at 50% -20%, #4a1708 0%, #1d0b07 42%, #100605 100%);
-}
-.firepin-theme header,
-.firepin-theme nav,
-.firepin-theme aside {
-  border-color: rgba(154, 52, 18, .45) !important;
-}
-.firepin-theme button:focus-visible,
-.firepin-theme input:focus-visible {
-  outline: 2px solid #facc15;
-  outline-offset: 2px;
-}
-::-webkit-scrollbar-track { background: #160806; }
-::-webkit-scrollbar-thumb { background: #7c2d12; }
-::-webkit-scrollbar-thumb:hover { background: #c2410c; }
-.gm-style .gm-style-iw-c {
-  background-color: #24100a !important;
-  border-color: #9a3412 !important;
-}
-.gm-style .gm-style-iw-tc::after { background: #24100a !important; }
