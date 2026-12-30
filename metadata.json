@@ -1,0 +1,6 @@
+{
+  "name": "Midnight Meridian",
+  "description": "Watch live New Year's 2027 fireworks & countdown skyline streams pinned across a custom dark world map with clean, distraction-free YouTube playback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
