@@ -8,6 +8,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { formatCountdownTo2027 } from '../utils/countdown2027.ts';
 
 interface YTPlayerInstance {
   playVideo: () => void;
@@ -104,6 +105,8 @@ interface YouTubeCleanPlayerProps {
   compact?: boolean;
   fillHeight?: boolean;
   extraControls?: ReactNode;
+  countdownOffsetHours?: number;
+  nowMs?: number;
 }
 
 export function YouTubeCleanPlayer({
@@ -117,6 +120,8 @@ export function YouTubeCleanPlayer({
   compact = false,
   fillHeight = false,
   extraControls,
+  countdownOffsetHours = 0,
+  nowMs = Date.now(),
 }: YouTubeCleanPlayerProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
@@ -129,6 +134,7 @@ export function YouTubeCleanPlayer({
   const [volume, setVolume] = useState(mutedByDefault ? 0 : 85);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -286,6 +292,12 @@ export function YouTubeCleanPlayer({
     setCurrentTime(sec);
   }, []);
 
+  useEffect(() => {
+    const syncFullscreen = () => setIsFullscreen(document.fullscreenElement === containerRef.current);
+    document.addEventListener('fullscreenchange', syncFullscreen);
+    return () => document.removeEventListener('fullscreenchange', syncFullscreen);
+  }, []);
+
   const handleFullscreen = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
@@ -310,6 +322,15 @@ export function YouTubeCleanPlayer({
         }`}
       >
         <div ref={hostRef} className="h-full w-full [&_iframe]:h-full [&_iframe]:w-full" />
+
+        {isFullscreen && (
+          <div className="pointer-events-none absolute right-4 top-4 z-30 rounded-xl border border-orange-300/60 bg-gradient-to-r from-red-600/95 via-orange-500/95 to-yellow-400/95 px-4 py-2.5 text-right shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-md">
+            <div className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-white/90">Countdown to 2027 · {title}</div>
+            <div className="mt-0.5 font-mono text-lg font-black tabular-nums tracking-wide text-white drop-shadow-sm sm:text-2xl">
+              {formatCountdownTo2027(countdownOffsetHours, nowMs)}
+            </div>
+          </div>
+        )}
 
         {/* Native YouTube controls stay enabled so supported devices can expose Cast. */}
 
