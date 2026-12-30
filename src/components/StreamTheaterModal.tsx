@@ -148,6 +148,8 @@ export function StreamTheaterModal({
             title={stream.title}
             isLive={stream.status === 'live'}
             finaleStartSec={stream.finaleStartSec}
+            countdownOffsetHours={stream.utcOffsetHours}
+            nowMs={nowMs}
           />
 
           <div className="mt-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
