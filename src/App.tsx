@@ -10,6 +10,7 @@ import {
   Radio,
   Search,
   Sparkles,
+  LocateFixed,
 } from 'lucide-react';
 import { FIREWORKS_2027_CATALOG } from './data/fireworksCatalog.ts';
 import type {
@@ -38,6 +39,26 @@ export default function App() {
   const mapsApiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || '';
   const [quotaExceeded, setQuotaExceeded] = useState(false);
   const [nowMs, setNowMs] = useState(() => Date.now());
+  const [deviceLocation, setDeviceLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locationStatus, setLocationStatus] = useState('Finding your local timezone…');
+  const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
+  const localCountdown = formatCountdownTo2027(-new Date(nowMs).getTimezoneOffset() / 60, nowMs);
+  const localClock = new Intl.DateTimeFormat(undefined, { timeZone: localTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(nowMs);
+
+  useEffect(() => {
+    if (!navigator.geolocation) {
+      setLocationStatus('Using device timezone');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setDeviceLocation({ lat: coords.latitude, lng: coords.longitude });
+        setLocationStatus('Location enabled');
+      },
+      () => setLocationStatus('Location permission unavailable · using device timezone'),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
+    );
+  }, []);
 
   useEffect(() => {
     const id = window.setInterval(() => setNowMs(Date.now()), 1000);
@@ -207,7 +228,7 @@ export default function App() {
   }, []);
 
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#07090E] text-slate-100">
+    <div className="firepin-theme flex h-screen w-screen flex-col overflow-hidden bg-[#160806] text-slate-100">
       {/* Required Google Maps Demo Key Quota Banner */}
       {quotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
@@ -227,7 +248,7 @@ export default function App() {
       )}
 
       {/* Top Bar Contract: Zone 1 Brand — Zone 2 4 Nav Links — Zone 3 1 Primary CTA */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-8 border-b border-slate-800/90 bg-[#0A0D14] px-5">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-8 border-b border-orange-950/80 bg-[#1d0b07] px-5">
         <a
           href="#atlas"
           onClick={(e) => {
@@ -245,7 +266,7 @@ export default function App() {
             onClick={() => setActiveView('map')}
             className={`border-b-2 py-4 transition-colors whitespace-nowrap shrink-0 ${
               activeView === 'map'
-                ? 'border-amber-400 text-white'
+                ? 'border-yellow-400 text-white'
                 : 'border-transparent text-slate-400 hover:text-slate-100'
             }`}
           >
@@ -286,7 +307,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1.5 rounded-lg bg-amber-400 px-3.5 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-amber-300 whitespace-nowrap shrink-0"
+            className="flex items-center gap-1.5 rounded-lg bg-orange-500 px-3.5 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-yellow-300 whitespace-nowrap shrink-0"
           >
             <Plus className="h-3.5 w-3.5" />
             Pin Stream
@@ -295,7 +316,7 @@ export default function App() {
       </header>
 
       {/* Mobile Navigation Strip */}
-      <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-800/80 bg-[#0A0D14] px-4 py-2 md:hidden">
+      <div className="flex items-center gap-2 overflow-x-auto border-b border-orange-950/80 bg-[#1d0b07] px-4 py-2 md:hidden">
         <button
           type="button"
           onClick={() => setActiveView('map')}
@@ -336,7 +357,7 @@ export default function App() {
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         {/* Left Directory Rail (hidden in Pinned Grid view) */}
         {activeView !== 'wall' && (
-          <aside className="flex h-[340px] w-full shrink-0 flex-col border-b border-slate-800/90 bg-[#0B0F18] lg:h-full lg:w-[380px] lg:border-r lg:border-b-0">
+          <aside className="flex h-[340px] w-full shrink-0 flex-col border-b border-slate-800/90 bg-[#1b0c08] lg:h-full lg:w-[380px] lg:border-r lg:border-b-0">
           <div className="border-b border-slate-800/80 p-4">
             <div className="relative">
               <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-500" />
@@ -345,7 +366,7 @@ export default function App() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Filter city, landmark, or broadcaster..."
-                className="w-full rounded-lg border border-slate-800 bg-[#07090E] py-2 pr-3 pl-9 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-lg border border-slate-800 bg-[#160806] py-2 pr-3 pl-9 text-xs text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
               />
             </div>
 
