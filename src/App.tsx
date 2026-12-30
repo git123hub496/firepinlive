@@ -44,6 +44,8 @@ export default function App() {
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
   const localCountdown = formatCountdownTo2027(-new Date(nowMs).getTimezoneOffset() / 60, nowMs);
   const localClock = new Intl.DateTimeFormat(undefined, { timeZone: localTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(nowMs);
+  const localDate = new Date(nowMs);
+  const isNewYearCelebration = localDate.getFullYear() === 2027 && localDate.getMonth() === 0 && localDate.getDate() === 1;
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -228,7 +230,21 @@ export default function App() {
   }, []);
 
   return (
-    <div className="firepin-theme flex h-screen w-screen flex-col overflow-hidden bg-[#160806] text-slate-100">
+    <div className="firepin-theme relative flex h-screen w-screen flex-col overflow-hidden bg-black text-slate-100">
+      {isNewYearCelebration && (
+        <div className="new-year-celebration" role="status" aria-live="polite">
+          <div className="celebration-vignette" />
+          <div className="firework-burst burst-one">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
+          <div className="firework-burst burst-two">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
+          <div className="firework-burst burst-three">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
+          <div className="celebration-copy">
+            <div className="celebration-kicker">A brand new year begins</div>
+            <h1>Happy New Year!!!</h1>
+            <p>Here’s to a brilliant 2027</p>
+          </div>
+        </div>
+      )}
+
       {/* Required Google Maps Demo Key Quota Banner */}
       {quotaExceeded && (
         <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
