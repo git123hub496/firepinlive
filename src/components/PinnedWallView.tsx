@@ -10,7 +10,7 @@ import {
   VolumeX,
 } from 'lucide-react';
 import type { FireworksStream } from '../types/fireworks.ts';
-import { formatCountdownTo2027 } from '../utils/countdown2027.ts';
+import { formatCountdownToNewYear } from '../utils/countdown2027.ts';
 import { YouTubeCleanPlayer } from './YouTubeCleanPlayer.tsx';
 
 interface PinnedWallViewProps {
@@ -95,6 +95,8 @@ export function PinnedWallView({
   }
 
   const gridClass = getGridContainerClasses(pinnedStreams.length);
+  const localOffsetHours = -new Date(nowMs).getTimezoneOffset() / 60;
+  const localCountdown = formatCountdownToNewYear(localOffsetHours, nowMs);
 
   return (
     <div
@@ -181,6 +183,11 @@ export function PinnedWallView({
           <span className="font-mono text-slate-400">
             {pinnedStreams.length} {pinnedStreams.length === 1 ? 'stream' : 'streams'}
           </span>
+        </div>
+
+        <div className="flex min-w-0 items-center justify-center gap-2 text-center">
+          <span className="font-mono text-xs font-semibold tracking-wide text-white sm:text-sm">{localCountdown}</span>
+          <span className="hidden text-[10px] uppercase tracking-widest text-neutral-500 sm:inline">to local New Year</span>
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
