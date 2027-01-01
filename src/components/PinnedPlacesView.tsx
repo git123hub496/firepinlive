@@ -52,8 +52,6 @@ function CityLiveCard({ place, pinned, onToggle, nowMs }: { place: Place; pinned
   const [loading, setLoading] = useState(false);
   const [searchError, setSearchError] = useState(false);
   const [retry, setRetry] = useState(0);
-  const [showFireworks, setShowFireworks] = useState(false);
-  const [muted, setMuted] = useState(true);
   const city = place[0], country = place[1], id = city + '|' + country;
   const timezone = TIMEZONES[id] || 'UTC';
   const countdown = countdownAt(timezone, nowMs);
@@ -71,12 +69,6 @@ function CityLiveCard({ place, pinned, onToggle, nowMs }: { place: Place; pinned
     return () => { cancelled = true; };
   }, [city,country,retry]);
 
-  useEffect(() => {
-    if (!isMidnightWindow) return;
-    setShowFireworks(true);
-    const timer = window.setTimeout(() => setShowFireworks(false), 115000);
-    return () => window.clearTimeout(timer);
-  }, [isMidnightWindow]);
 
   return <article className="relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-800 bg-[#0d111b]">
     <div className="flex items-center justify-between gap-3 border-b border-slate-800 px-3 py-2.5">
@@ -84,12 +76,12 @@ function CityLiveCard({ place, pinned, onToggle, nowMs }: { place: Place; pinned
       <button type="button" onClick={onToggle} aria-label={pinned ? `Unpin ${city}` : `Pin ${city}`} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-700 text-amber-300">{pinned ? <BookmarkCheck size={17}/> : <Bookmark size={17}/>}</button>
     </div>
     <div className="relative aspect-video bg-black">
-      {stream ? <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${stream.youtubeId}?autoplay=0&mute=${muted ? 1 : 0}&playsinline=1&rel=0`} title={stream.title || `${city} fireworks live`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> :
+      {stream ? <iframe className="h-full w-full" src={`https://www.youtube-nocookie.com/embed/${stream.youtubeId}?autoplay=0&mute=1&playsinline=1&rel=0`} title={stream.title || `${city} fireworks live`} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> :
         <div className="flex h-full flex-col items-center justify-center gap-2 p-4 text-center">
           {loading ? <><span className="h-6 w-6 animate-spin rounded-full border-2 border-slate-700 border-t-amber-400"/><span className="text-xs text-slate-400">Finding a fireworks livestream…</span></> :
           <><Radio className="h-7 w-7 text-slate-500"/><span className="text-xs text-slate-300">{searchError ? 'Could not reach stream discovery.' : 'No verified live stream found yet.'}</span><button type="button" onClick={() => setRetry(v=>v+1)} className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-amber-300">Search again</button><a className="text-[11px] text-slate-500 underline" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(city+' '+country+' New Year fireworks live')}`} target="_blank" rel="noreferrer">Search YouTube</a></>}
         </div>}
-      {showFireworks && <FireworkOverlay/>}
+      {isMidnightWindow && <FireworkOverlay/>}
     </div>
     <div className="flex items-center justify-between gap-2 border-t border-slate-800 bg-[#090c13] px-3 py-2.5">
       <div className="min-w-0"><div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-slate-500"><Clock3 size={11}/> Local countdown</div><div className="font-mono text-sm font-bold tabular-nums text-amber-300">{countdown}</div></div>
@@ -102,7 +94,6 @@ export function PinnedPlacesView({ pinnedPlaceIds, onTogglePlace, nowMs }: Props
   const [query, setQuery] = useState('');
   const [pinnedOnly, setPinnedOnly] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
-  const [localCelebration, setLocalCelebration] = useState(false);
   const viewRef = useRef<HTMLElement | null>(null);
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
   const offsetHours = getLocalOffset(localTimezone, nowMs);
@@ -119,20 +110,13 @@ export function PinnedPlacesView({ pinnedPlaceIds, onTogglePlace, nowMs }: Props
     document.addEventListener('fullscreenchange', update);
     return () => document.removeEventListener('fullscreenchange', update);
   }, []);
-  useEffect(() => {
-    const active = localParts.month === 1 && localParts.day === 1 && localParts.hour === 0 && localParts.minute < 2;
-    if (!active) return;
-    setLocalCelebration(true);
-    const timer = window.setTimeout(() => setLocalCelebration(false), 115000);
-    return () => window.clearTimeout(timer);
-  }, [localParts.month,localParts.day,localParts.hour,localParts.minute]);
   const toggleFullscreen = async () => {
     if (!viewRef.current) return;
     try { if (document.fullscreenElement) await document.exitFullscreen(); else await viewRef.current.requestFullscreen(); } catch { /* browser may deny fullscreen */ }
   };
 
   return <section ref={viewRef} className="relative flex h-full min-h-0 flex-col bg-[#07090E]">
-    {localCelebration && <FireworkOverlay/>}
+    {localParts.month === 1 && localParts.day === 1 && localParts.hour === 0 && localParts.minute < 2 && <FireworkOverlay/>}
     <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-3 sm:px-5">
       <div><h1 className="font-display text-xl font-semibold text-white">Worldwide Fireworks</h1><p className="mt-0.5 text-xs text-slate-400">Pin a city to find its New Year fireworks livestream and countdown.</p></div>
       <button type="button" onClick={toggleFullscreen} className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-amber-300">{isFullscreen ? <Minimize2 size={15}/> : <Maximize2 size={15}/>} {isFullscreen ? 'Exit Full Screen' : 'View Full Screen'}</button>
