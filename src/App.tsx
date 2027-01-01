@@ -1,5 +1,4 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
-import type { CSSProperties } from 'react';
 import { APIProvider } from '@vis.gl/react-google-maps';
 import {
   Bookmark,
@@ -45,10 +44,6 @@ export default function App() {
   const [deviceLocation, setDeviceLocation] = useState<{ lat: number; lng: number } | null>(null);
   const [locationStatus, setLocationStatus] = useState('Finding your local timezone…');
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Local time';
-  const localCountdown = formatCountdownToNewYear(-new Date(nowMs).getTimezoneOffset() / 60, nowMs);
-  const localClock = new Intl.DateTimeFormat(undefined, { timeZone: localTimezone, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }).format(nowMs);
-  const localDate = new Date(nowMs);
-  const isNewYearCelebration = localDate.getMonth() === 0 && localDate.getDate() === 1;
 
   useEffect(() => {
     if (!navigator.geolocation) {
@@ -249,19 +244,6 @@ export default function App() {
 
   return (
     <div className="firepin-theme relative flex h-screen w-screen flex-col overflow-hidden bg-black text-slate-100">
-      {isNewYearCelebration && (
-        <div className="new-year-celebration" role="status" aria-live="polite">
-          <div className="celebration-vignette" />
-          <div className="firework-burst burst-one">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as CSSProperties} />)}</div>
-          <div className="firework-burst burst-two">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
-          <div className="firework-burst burst-three">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ '--particle': i } as React.CSSProperties} />)}</div>
-          <div className="celebration-copy">
-            <div className="celebration-kicker">A brand new year begins</div>
-            <h1>Happy New Year!!!</h1>
-            <p>Here’s to a brilliant {localDate.getFullYear()}</p>
-          </div>
-        </div>
-      )}
 
       {/* Required Google Maps Demo Key Quota Banner */}
       {quotaExceeded && (
