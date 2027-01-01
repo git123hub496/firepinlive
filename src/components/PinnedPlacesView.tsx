@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Bookmark, BookmarkCheck, Maximize2, Minimize2, Search, Radio, Clock3 } from 'lucide-react';
 import { FIREWORKS_PLACES } from '../data/fireworksPlaces.ts';
 import { formatCountdownToNewYear } from '../utils/countdown2027.ts';
@@ -41,7 +41,7 @@ function getLocalOffset(timeZone: string, nowMs: number) {
 function FireworkOverlay() {
   return <div className="fp-firework-overlay" aria-hidden="true">
     {[0,1,2,3,4].map((burst) => <div className={`fp-burst fp-burst-${burst}`} key={burst}>
-      {Array.from({length:32}, (_,i) => <i key={i} style={{'--angle':`${i*11.25}deg`, '--delay':`${(i%8)*0.025}s`} as React.CSSProperties} />)}
+      {Array.from({length:32}, (_,i) => <i key={i} style={{'--angle':`${i*11.25}deg`, '--delay':`${(i%8)*0.025}s`} as CSSProperties} />)}
     </div>)}
     <div className="fp-midnight-label">HAPPY NEW YEAR!</div>
   </div>;
