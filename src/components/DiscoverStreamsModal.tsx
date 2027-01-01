@@ -10,11 +10,15 @@ interface DiscoverStreamsModalProps {
 }
 
 const PRESET_SEARCHES = [
-  { label: 'New Year 2027 Countdown Live', query: 'New Year 2027 countdown', mode: 'live' as const },
-  { label: 'Sydney Harbour 2027 Cam', query: 'Sydney Harbour live webcam', mode: 'live' as const },
-  { label: 'Times Square 2027 Cam', query: 'Times Square live cam NYC', mode: 'live' as const },
-  { label: 'Tokyo Shibuya 2027 Cam', query: 'Tokyo Shibuya live cam', mode: 'live' as const },
-  { label: 'London Thames 2027 Cam', query: 'London Thames live webcam', mode: 'live' as const },
+  // Local-first presets for the Chicago southwest suburbs, followed by major
+  // nearby city cameras. These run a fresh YouTube Live search when selected.
+  { label: 'Plainfield Area', query: 'Plainfield Illinois live webcam', mode: 'live' as const },
+  { label: 'Naperville', query: 'Naperville Illinois live webcam', mode: 'live' as const },
+  { label: 'Joliet', query: 'Joliet Illinois live webcam', mode: 'live' as const },
+  { label: 'Aurora', query: 'Aurora Illinois live webcam', mode: 'live' as const },
+  { label: 'Chicago', query: 'Chicago Illinois live webcam skyline', mode: 'live' as const },
+  { label: 'Chicago Traffic', query: 'Chicago live traffic cameras', mode: 'live' as const },
+  { label: 'Lake Michigan', query: 'Chicago lakefront live webcam', mode: 'live' as const },
 ];
 
 export function DiscoverStreamsModal({
@@ -179,13 +183,13 @@ export function DiscoverStreamsModal({
 
           {!isLoading && !hasSearched && (
             <div className="py-12 text-center text-sm text-slate-400">
-              Enter a city above or click a quick pick to discover verified embeddable YouTube streams.
+              Choose a nearby preset to search current YouTube Live results, or enter any city or landmark.
             </div>
           )}
 
           {!isLoading && hasSearched && results.length === 0 && !error && (
             <div className="py-12 text-center text-sm text-slate-400">
-              No embeddable streams matched that query. Try broadening your city or switching between Live Streams and 2027 Feeds.
+              No matching live streams were found. Try a nearby city, a broader search term, or switch to 2027 Feeds.
             </div>
           )}
 
