@@ -284,12 +284,7 @@ export default function App() {
       {/* Minimal FirePinLive top bar */}
       <header className="flex h-16 shrink-0 items-center justify-between border-b border-neutral-800 bg-black px-5">
         <div className="font-display text-xl font-bold tracking-tight text-white">FirePinLive</div>
-        <div className="flex items-center gap-3 sm:gap-5">
-          <button type="button" onClick={() => setIsAddModalOpen(true)} className="flex items-center gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-neutral-800">
-            <Plus className="h-4 w-4" />
-            Add a Pin
-          </button>
-        </div>
+        <div className="text-xs text-slate-400">Your saved places</div>
       </header>
 
       {/* Main Split Workspace — hides left sidebar when viewing Pinned Grid */}
