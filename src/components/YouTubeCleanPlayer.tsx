@@ -194,9 +194,10 @@ export function YouTubeCleanPlayer({
               setIsPlaying(false);
             }
           },
-          onError: () => {
+          onError: (ev: { data?: number }) => {
             if (!active) return;
             setHasError(true);
+            console.warn('YouTube player error', ev.data, 'for video', youtubeId);
           },
         },
       });
@@ -349,7 +350,7 @@ export function YouTubeCleanPlayer({
               Stream could not be embedded inline.
             </p>
             <p className="mt-1 text-xs text-slate-400">
-              The broadcaster may have restricted external embeds for this video.
+              This video may be unavailable, blocked in your region, or have embedding disabled. Try opening it directly on YouTube.
             </p>
             <a
               href={`https://www.youtube.com/watch?v=${youtubeId}`}
