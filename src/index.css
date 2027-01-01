@@ -149,3 +149,6 @@ html, body, #root, .firepin-theme {
 @media (prefers-reduced-motion: reduce) {
   .fp-burst i,.fp-midnight-label { animation:none !important; }
 }
+
+/* Let the dashboard fill the display when its fullscreen control is used. */
+.firepin-theme:fullscreen, section:fullscreen { width:100vw !important; height:100vh !important; max-width:none !important; max-height:none !important; }
