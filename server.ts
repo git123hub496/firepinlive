@@ -258,6 +258,38 @@ async function startServer() {
     }
   });
 
+  // Lightweight city lookup for the pinned-place dashboard. This intentionally
+  // does not require Gemini geocoding because the city is already known.
+  app.post('/api/places/discover', async (req, res) => {
+    try {
+      const city = String(req.body?.city || '').trim().slice(0, 100);
+      const country = String(req.body?.country || '').trim().slice(0, 100);
+      if (!city || !country) {
+        res.status(400).json({ error: 'A city and country are required.' });
+        return;
+      }
+      const query = `${city} ${country} New Year fireworks live stream`;
+      const candidates = await searchYouTubeIds(query, true);
+      for (const candidate of candidates.slice(0, 5)) {
+        const metadata = await fetchYouTubeOEmbed(candidate.videoId);
+        if (!metadata) continue;
+        res.json({
+          stream: {
+            youtubeId: candidate.videoId,
+            title: metadata.title,
+            channel: metadata.author_name,
+            status: 'live',
+          },
+        });
+        return;
+      }
+      res.json({ stream: null });
+    } catch (error) {
+      console.error('Pinned city stream discovery error:', error);
+      res.status(500).json({ error: 'Could not discover a live stream.' });
+    }
+  });
+
   app.post('/api/streams/discover', async (req, res) => {
     try {
       const { query, mode = 'any' } = req.body as {
