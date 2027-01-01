@@ -76,7 +76,7 @@ async function fetchYouTubeOEmbed(videoId: string): Promise<YouTubeOEmbed | null
 
 async function searchYouTubeIds(query: string, liveOnly: boolean): Promise<Array<{ videoId: string; isLiveHint: boolean }>> {
   // sp=EgJAAQ%3D%3D filters YouTube search results to Live broadcasts
-  const liveParam = liveOnly ? '&sp=EgJAAQ%253D%253D' : '';
+  const liveParam = liveOnly ? '&sp=EgJAAQ%3D%3D' : '';
   const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(query)}${liveParam}`;
   const res = await fetch(searchUrl, {
     headers: {
@@ -97,14 +97,16 @@ async function searchYouTubeIds(query: string, liveOnly: boolean): Promise<Array
   for (const m of matches) {
     const vid = m[1];
     if (seen.has(vid)) continue;
-    seen.add(vid);
     const idx = m.index ?? 0;
-    const snippet = html.slice(idx, idx + 1800);
+    // YouTube places the title, channel and live badges around each videoRenderer.
+    const snippet = html.slice(Math.max(0, idx - 500), idx + 2600);
     const isLiveHint =
-      liveOnly ||
-      /"style":"LIVE"/.test(snippet) ||
-      /"text":"LIVE"/.test(snippet) ||
-      /watching now/i.test(snippet);
+      /"style":"LIVE"/i.test(snippet) ||
+      /"text":"LIVE"/i.test(snippet) ||
+      /LIVE_STREAM/i.test(snippet) ||
+      /watching now|\blive now\b/i.test(snippet);
+    if (liveOnly && !isLiveHint) continue;
+    seen.add(vid);
     candidates.push({ videoId: vid, isLiveHint });
     if (candidates.length >= 10) break;
   }
@@ -128,8 +130,8 @@ async function geocodeStreamsWithGemini(
 ): Promise<Record<string, GeoMetadata>> {
   if (!ai || items.length === 0) return {};
 
-  const prompt = `Resolve the geographic coordinates (latitude, longitude), city, country, landmark, region ('Asia-Pacific', 'Middle East & Europe', or 'Americas'), and UTC offset for each of these fireworks / New Year video streams.
-If a video does not mention a specific city, infer the most likely iconic New Year location or broadcaster city from its title/channel/hint, or default to London if truly global.
+  const prompt = `Resolve geographic coordinates (latitude, longitude), city, country, landmark, region ('Asia-Pacific', 'Middle East & Europe', or 'Americas'), and UTC offset for each live webcam or local broadcast.
+Only assign a city when the title, channel, or location hint supports it. Do not invent a landmark or default an unrelated stream to London. If location is unclear, use the supplied location hint as a broad approximate area.
 Videos:
 ${JSON.stringify(items, null, 2)}`;
 
@@ -281,21 +283,18 @@ async function startServer() {
 
       await Promise.all(
         rawCandidates.slice(0, 8).map(async (c) => {
+          // oEmbed is useful for clean metadata, but it can fail for otherwise
+          // valid live broadcasts. Do not discard a search result just because
+          // the optional metadata endpoint refuses it.
           const oe = await fetchYouTubeOEmbed(c.videoId);
-          if (oe) {
-            const titleLower = oe.title.toLowerCase();
-            const isLive =
-              c.isLiveHint ||
-              titleLower.includes('live') ||
-              titleLower.includes('webcam') ||
-              titleLower.includes('24/7');
-            verified.push({
-              videoId: c.videoId,
-              title: oe.title,
-              channel: oe.author_name,
-              status: mode === 'live' ? 'live' : isLive && mode !== 'replay' ? 'live' : 'replay',
-            });
-          }
+          const isLive = c.isLiveHint;
+          if (mode === 'live' && !isLive) return;
+          verified.push({
+            videoId: c.videoId,
+            title: oe?.title || `YouTube ${isLive ? 'Live' : 'Video'} · ${cleanQuery || 'Local broadcast'}`,
+            channel: oe?.author_name || 'YouTube channel',
+            status: isLive ? 'live' : 'replay',
+          });
         })
       );
 
