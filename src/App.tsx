@@ -23,6 +23,7 @@ import { formatCountdownToNewYear } from './utils/countdown2027.ts';
 import { FireworksMap } from './components/FireworksMap.tsx';
 import { StreamTheaterModal } from './components/StreamTheaterModal.tsx';
 import { PinnedWallView } from './components/PinnedWallView.tsx';
+import { PinnedPlacesView } from './components/PinnedPlacesView.tsx';
 import { AddCustomPinModal } from './components/AddCustomPinModal.tsx';
 import {
   DiscoverStreamsModal,
@@ -34,6 +35,7 @@ type FilterMode = 'All' | 'Pinned' | 'Live' | RegionGroup;
 
 const PINNED_STORAGE_KEY = 'firepinlive_pinned_ids_v2';
 const CUSTOM_STORAGE_KEY = 'firepinlive_custom_streams_v2';
+const PINNED_PLACES_KEY = 'firepinlive_pinned_places_v1';
 const DEFAULT_PINNED_IDS: string[] = [];
 
 export default function App() {
@@ -76,6 +78,21 @@ export default function App() {
       return [];
     }
   });
+
+  const [pinnedPlaceIds, setPinnedPlaceIds] = useState<string[]>(() => {
+    try {
+      const saved = localStorage.getItem(PINNED_PLACES_KEY);
+      return saved ? (JSON.parse(saved) as string[]) : [];
+    } catch { return []; }
+  });
+
+  useEffect(() => {
+    try { localStorage.setItem(PINNED_PLACES_KEY, JSON.stringify(pinnedPlaceIds)); } catch {}
+  }, [pinnedPlaceIds]);
+
+  const togglePinnedPlace = useCallback((id: string) => {
+    setPinnedPlaceIds(prev => prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]);
+  }, []);
 
   const [pinnedIds, setPinnedIds] = useState<string[]>(() => {
     try {
@@ -426,14 +443,7 @@ export default function App() {
 
         {/* Four-cell pinned stream grid — no map view */}
         <main className="relative flex min-h-0 flex-1 flex-col bg-black">
-          <PinnedWallView
-            pinnedStreams={pinnedStreams}
-            nowMs={nowMs}
-            onWatchInTheater={(s) => setTheaterStream(s)}
-            onUnpin={togglePin}
-            onClearAll={handleClearAllPins}
-            onSwitchToMap={() => setIsAddModalOpen(true)}
-          />
+          <PinnedPlacesView pinnedPlaceIds={pinnedPlaceIds} onTogglePlace={togglePinnedPlace} />
         </main>
       </div>
 
