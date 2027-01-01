@@ -10,15 +10,17 @@ interface DiscoverStreamsModalProps {
 }
 
 const PRESET_SEARCHES = [
-  // Local-first presets for the Chicago southwest suburbs, followed by major
-  // nearby city cameras. These run a fresh YouTube Live search when selected.
-  { label: 'Plainfield Area', query: 'Plainfield Illinois live webcam', mode: 'live' as const },
-  { label: 'Naperville', query: 'Naperville Illinois live webcam', mode: 'live' as const },
-  { label: 'Joliet', query: 'Joliet Illinois live webcam', mode: 'live' as const },
-  { label: 'Aurora', query: 'Aurora Illinois live webcam', mode: 'live' as const },
-  { label: 'Chicago', query: 'Chicago Illinois live webcam skyline', mode: 'live' as const },
-  { label: 'Chicago Traffic', query: 'Chicago live traffic cameras', mode: 'live' as const },
-  { label: 'Lake Michigan', query: 'Chicago lakefront live webcam', mode: 'live' as const },
+  // Worldwide fireworks events. Users choose which discovered shows to pin.
+  { label: 'Sydney', query: 'Sydney New Years Eve fireworks live stream', mode: 'live' as const },
+  { label: 'Auckland', query: 'Auckland New Year fireworks live stream', mode: 'live' as const },
+  { label: 'Tokyo', query: 'Tokyo New Year fireworks live stream', mode: 'live' as const },
+  { label: 'Hong Kong', query: 'Hong Kong New Year fireworks live stream', mode: 'live' as const },
+  { label: 'Singapore', query: 'Singapore Marina Bay fireworks live stream', mode: 'live' as const },
+  { label: 'Dubai', query: 'Dubai Burj Khalifa fireworks live stream', mode: 'live' as const },
+  { label: 'London', query: 'London New Year fireworks live stream', mode: 'live' as const },
+  { label: 'Paris', query: 'Paris New Year fireworks live stream', mode: 'live' as const },
+  { label: 'Rio de Janeiro', query: 'Rio Copacabana fireworks live stream', mode: 'live' as const },
+  { label: 'New York', query: 'New York Times Square New Year fireworks live stream', mode: 'live' as const },
 ];
 
 export function DiscoverStreamsModal({
@@ -79,7 +81,7 @@ export function DiscoverStreamsModal({
               Discover Live &amp; 2027 Fireworks Broadcasts
             </h2>
             <p className="text-xs text-slate-400">
-              Search live 2027 YouTube skyline cams or New Year&apos;s countdown streams, auto-geolocate them, and pin them onto your map.
+              Discover live fireworks broadcasts from cities around the world. Choose the shows you want and pin them to your map.
             </p>
           </div>
           <button
@@ -104,7 +106,7 @@ export function DiscoverStreamsModal({
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                Live Streams
+                Live Fireworks
               </button>
               <button
                 type="button"
@@ -115,7 +117,7 @@ export function DiscoverStreamsModal({
                     : 'text-slate-400 hover:text-slate-200'
                 }`}
               >
-                2027 Feeds
+                Fireworks Replays
               </button>
             </div>
 
@@ -125,7 +127,7 @@ export function DiscoverStreamsModal({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="City, landmark, or event (e.g. Tokyo, Toronto, live webcam)..."
+                placeholder="City or fireworks event (e.g. Sydney, London, Dubai)..."
                 className="w-full rounded-lg border border-slate-800 bg-[#07090E] py-2 pr-3 pl-9 text-sm text-white placeholder-slate-500 focus:border-amber-400 focus:outline-none"
               />
             </div>
@@ -176,20 +178,20 @@ export function DiscoverStreamsModal({
             <div className="flex flex-col items-center justify-center py-14 text-slate-400">
               <Loader2 className="h-7 w-7 animate-spin text-amber-400" />
               <p className="mt-3 text-xs">
-                Verifying embeddable streams and geolocating landmarks...
+                Finding fireworks broadcasts and locating each show...
               </p>
             </div>
           )}
 
           {!isLoading && !hasSearched && (
             <div className="py-12 text-center text-sm text-slate-400">
-              Choose a nearby preset to search current YouTube Live results, or enter any city or landmark.
+              Choose a worldwide fireworks preset or search for a city, event, or landmark. Pin only the fireworks streams you want on your map.
             </div>
           )}
 
           {!isLoading && hasSearched && results.length === 0 && !error && (
             <div className="py-12 text-center text-sm text-slate-400">
-              No matching live streams were found. Try a nearby city, a broader search term, or switch to 2027 Feeds.
+              No matching fireworks streams were found. Try another city or a broader fireworks search.
             </div>
           )}
 
