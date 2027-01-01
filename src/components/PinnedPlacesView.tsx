@@ -34,7 +34,7 @@ function countdownAt(timeZone: string, nowMs: number) {
   const d = Math.floor(remaining / 86400), h = Math.floor(remaining % 86400 / 3600), m = Math.floor(remaining % 3600 / 60), s = remaining % 60;
   return d ? `T-${d}d ${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}` : `T-${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
 }
-function localOffset(timeZone: string, nowMs: number) {
+function getLocalOffset(timeZone: string, nowMs: number) {
   const p = partsAt(timeZone, nowMs);
   return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second) - Math.floor(nowMs/1000)*1000) / 3600000;
 }
@@ -105,8 +105,8 @@ export function PinnedPlacesView({ pinnedPlaceIds, onTogglePlace, nowMs }: Props
   const [localCelebration, setLocalCelebration] = useState(false);
   const viewRef = useRef<HTMLElement | null>(null);
   const localTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
-  const localOffset = localOffset(localTimezone, nowMs);
-  const localCountdown = formatCountdownToNewYear(localOffset, nowMs);
+  const offsetHours = getLocalOffset(localTimezone, nowMs);
+  const localCountdown = formatCountdownToNewYear(offsetHours, nowMs);
   const localParts = partsAt(localTimezone, nowMs);
   const places = useMemo(() => FIREWORKS_PLACES.filter(([city,country]) => {
     const id = city + '|' + country;
