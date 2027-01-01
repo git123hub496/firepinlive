@@ -438,7 +438,7 @@ export default function App() {
 
         {/* Four-cell pinned stream grid — no map view */}
         <main className="relative flex min-h-0 flex-1 flex-col bg-black">
-          <PinnedPlacesView pinnedPlaceIds={pinnedPlaceIds} onTogglePlace={togglePinnedPlace} />
+          <PinnedPlacesView pinnedPlaceIds={pinnedPlaceIds} onTogglePlace={togglePinnedPlace} nowMs={nowMs} />
         </main>
       </div>
 
