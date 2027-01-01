@@ -270,14 +270,14 @@ async function startServer() {
       }
       const query = `${city} ${country} New Year fireworks live stream`;
       const candidates = await searchYouTubeIds(query, true);
-      for (const candidate of candidates.slice(0, 5)) {
+      if (candidates.length > 0) {
+        const candidate = candidates[0];
         const metadata = await fetchYouTubeOEmbed(candidate.videoId);
-        if (!metadata) continue;
         res.json({
           stream: {
             youtubeId: candidate.videoId,
-            title: metadata.title,
-            channel: metadata.author_name,
+            title: metadata?.title || `${city} fireworks live stream`,
+            channel: metadata?.author_name || 'YouTube',
             status: 'live',
           },
         });
