@@ -130,8 +130,8 @@ async function geocodeStreamsWithGemini(
 ): Promise<Record<string, GeoMetadata>> {
   if (!ai || items.length === 0) return {};
 
-  const prompt = `Resolve geographic coordinates (latitude, longitude), city, country, landmark, region ('Asia-Pacific', 'Middle East & Europe', or 'Americas'), and UTC offset for each live webcam or local broadcast.
-Only assign a city when the title, channel, or location hint supports it. Do not invent a landmark or default an unrelated stream to London. If location is unclear, use the supplied location hint as a broad approximate area.
+  const prompt = `These are YouTube videos discovered by searching for fireworks displays. Resolve the actual fireworks launch/show location for each video: geographic coordinates (latitude, longitude), city, country, landmark, region ('Asia-Pacific', 'Middle East & Europe', or 'Americas'), and UTC offset.
+Prioritize the fireworks event location, not the broadcaster's studio or a generic webcam location. Use the title, channel, and location hint as evidence. Never invent a city, landmark, or coordinates, and never assign London as a default. If the event location cannot be identified confidently, omit that video from the geocoded results.
 Videos:
 ${JSON.stringify(items, null, 2)}`;
 
@@ -268,10 +268,10 @@ async function startServer() {
       const cleanQuery = (query || '').trim();
       const searchString =
         mode === 'live'
-          ? `${cleanQuery || 'New Year 2027 countdown'} live stream OR live webcam`
+          ? `${cleanQuery || 'New Year fireworks'} fireworks display live stream OR fireworks show live`
           : cleanQuery
-            ? `${cleanQuery} New Year 2027 fireworks`
-            : 'New Year 2027 fireworks live countdown';
+            ? `${cleanQuery} fireworks display full show`
+            : 'worldwide New Year fireworks display live stream';
 
       const rawCandidates = await searchYouTubeIds(searchString, mode === 'live');
       const verified: Array<{
@@ -315,24 +315,17 @@ async function startServer() {
         }
       }
 
-      const results = topVerified.map((v) => {
-        const g = geoMap[v.videoId] ?? {
-          city: cleanQuery || 'Global Broadcast',
-          country: 'International',
-          landmark: v.channel,
-          region: 'Middle East & Europe' as const,
-          lat: 51.5074,
-          lng: -0.1278,
-          utcOffsetLabel: 'UTC+00:00',
-          utcOffsetHours: 0,
-        };
-        return {
+      // Only return results with a defensible event location; never fake a map pin.
+      const results = topVerified.flatMap((v) => {
+        const g = geoMap[v.videoId];
+        if (!g || !Number.isFinite(g.lat) || !Number.isFinite(g.lng)) return [];
+        return [{
           youtubeId: v.videoId,
           title: v.title,
           channel: v.channel,
           status: v.status,
           ...g,
-        };
+        }];
       });
 
       res.json({ results });
